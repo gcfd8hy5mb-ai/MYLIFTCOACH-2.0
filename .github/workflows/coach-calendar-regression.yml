@@ -16,3 +16,13 @@ jobs:
       - run: node --test tests/coach-calendar-day.test.cjs
       - name: Full Node regression suite
         run: node --test
+      - name: Checkout unchanged baseline
+        if: always()
+        uses: actions/checkout@v4
+        with:
+          ref: bffe59fcbeb51a9991f211371000ec3e9986df83
+          path: baseline
+      - name: Baseline regression suite
+        if: always()
+        working-directory: baseline
+        run: node --test
