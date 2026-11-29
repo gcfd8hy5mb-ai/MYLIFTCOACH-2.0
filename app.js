@@ -586,7 +586,7 @@ function nextHomeSession(today=nextPlan()){
   const date=new Date();
   for(let offset=1;offset<=7;offset++){
    const next=new Date(date);next.setDate(date.getDate()+offset);
-   const plan=coachAutonomousPlan(next,true);
+   const plan=coachPlanForDate(next,true);
    if(plan?.ids?.length)return {...plan,scheduleSource:'program',daysAhead:offset,scheduledWeekday:next.getDay()};
   }
   return null;
@@ -674,7 +674,8 @@ function setWorkoutTab(tab){
 /* Automatic Coach proposal: generated from the catalog and completed sessions.
    A user's selected custom/scheduled workout is never changed by this proposal. */
 let coachAutonomousDraft=null;
-function coachAutonomousPlan(date=new Date(),allowUpcoming=false){
+function coachAutonomousPlan(){return coachPlanForDate(new Date())}
+function coachPlanForDate(date,allowUpcoming=false){
  if(betaView().mode!=='pro'||!window.MLC2ProgramBuilder)return null;
  const sessions=coachEvidence(),catalog=libraryExercises();
  // Four days is a transparent starting default; training preferences are not inferred.
@@ -1259,7 +1260,7 @@ function applyCoachWeight(id){
 }
 
 function workoutPreviewKey(plan){
- return plan?JSON.stringify([plan.id,plan.title,plan.ids,plan.programWeek,SessionEditor.dateFor(plan),plan.ids.map(id=>{
+ return plan?JSON.stringify([plan.id,plan.title,plan.ids,plan.programWeek,(typeof SessionEditor!=='undefined'?SessionEditor.dateFor(plan):plan.scheduledWeekday??null),plan.ids.map(id=>{
   const target=plan.targets?.[id];
   return [target?.sets,target?.reps,target?.weight,target?.restSeconds];
  })]):'';
@@ -1290,12 +1291,13 @@ function openWorkoutForOwner(id,preview=null,resumeId=null){
  // A Coach recommendation is ephemeral: never trust a cached plan after
  // account, beta entitlement, training preferences, or history changes.
  const selected=(window.MLC2Custom?.allPlans(plans)||plans).find(x=>x.id===id);
- const freshCoach=!selected&&betaView().mode==='pro'?(preview?nextHomeSession():coachAutonomousPlan()):null;
+ const freshCoach=!selected&&betaView().mode==='pro'?coachAutonomousPlan():null;
+ const datedCoach=preview&&!selected&&betaView().mode==='pro'?nextHomeSession():freshCoach;
  const requested=resumeId?pendingWorkout():null;
  if(resumeId && (!requested || requested.planId!==id || (requested.workoutId||requested.planId)!==resumeId)){
   renderHome();notice('The saved workout changed. Review the latest session.');return;
  }
- let plan=selected||(freshCoach?.id===id?freshCoach:null);
+ let plan=selected||(datedCoach?.id===id?datedCoach:null);
  if(requested)
   plan={id,title:requested.title,description:'Unfinished session',ids:requested.ids,targets:requested.targets||{},routineId:requested.routineId,programDays:requested.programDays};
  if(preview && plan){
