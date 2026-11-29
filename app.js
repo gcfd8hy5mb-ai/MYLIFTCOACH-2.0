@@ -1297,7 +1297,8 @@ function openWorkoutForOwner(id,preview=null,resumeId=null){
  if(resumeId && (!requested || requested.planId!==id || (requested.workoutId||requested.planId)!==resumeId)){
   renderHome();notice('The saved workout changed. Review the latest session.');return;
  }
- let plan=selected||(datedCoach?.id===id?datedCoach:null);
+ let plan=selected||(freshCoach?.id===id?freshCoach:null);
+ if(!selected&&preview&&datedCoach?.id===id)plan=datedCoach;
  if(requested)
   plan={id,title:requested.title,description:'Unfinished session',ids:requested.ids,targets:requested.targets||{},routineId:requested.routineId,programDays:requested.programDays};
  if(preview && plan){
