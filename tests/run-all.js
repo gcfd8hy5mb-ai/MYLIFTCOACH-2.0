@@ -92,6 +92,7 @@ const tests=[
  'production-launch.test.cjs',
  'account-signup.test.cjs',
  'coach-home-training-days.test.cjs',
+ 'coach-calendar-day.test.cjs',
  'saved-weekly-programs.test.cjs',
  'account-write-lock.test.cjs'
 ];
