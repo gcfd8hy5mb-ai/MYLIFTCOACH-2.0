@@ -78,7 +78,7 @@ function build({candidate,original,output}){
  write('app.js',runtime);
  write('manifest.json',JSON.stringify(manifest,null,2)+'\n');
  write('offline-shell.js',replace(read('offline-shell.js'),"'./offline-worker.js'","'./sw.js'"));
- let worker=replace(read('offline-worker.js'),/acceptance-([a-f0-9]+)/,'replacement-$1');
+ let worker=replace(read('offline-worker.js'),/const cacheName = prefix \+ '(\d+)';/,"const cacheName = prefix + 'replacement-$1';");
  worker=replace(worker,"const shell = new URL('./index.html', scope).href;",
   `if (new URL(scope).pathname !== '${new URL(productionUrl).pathname}') throw Error('Unexpected production worker scope');\nconst shell = new URL('./index.html', scope).href;`);
  worker=replace(worker," './assets/image-coming-approved.webp'"," './assets/image-coming-approved.webp',\n '"+manifestPath+"'");
